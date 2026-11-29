@@ -37,7 +37,7 @@ def controle_input(staal: str) -> bool:
         nieuwe_waarden.append(waarde)   
 
     temp = float(nieuwe_waarden[0])
-    pH = float(nieuwe_waarden[1])
+    ph = float(nieuwe_waarden[1])
     nitraat = float(nieuwe_waarden[2])
     fosfaat = float(nieuwe_waarden[3])
     zuurstof = float(nieuwe_waarden[4])
@@ -45,7 +45,7 @@ def controle_input(staal: str) -> bool:
     if temp < 0 or temp > 50:
         return False
     
-    if pH <= 0 or pH > 14:
+    if ph <= 0 or ph > 14:
         return False
     
     if nitraat < 0 or fosfaat < 0 or zuurstof < 0:
@@ -75,7 +75,7 @@ def bereken_strafpunten(staal: str) -> int:
         waarden[i] = waarden[i].strip()
 
     temp = float(waarden[0])
-    pH = float(waarden[1])
+    ph = float(waarden[1])
     nitraat = float(waarden[2])
     fosfaat = float(waarden[3])
     zuurstof = float(waarden[4])
@@ -87,9 +87,9 @@ def bereken_strafpunten(staal: str) -> int:
     elif temp >= 20:
         strafpunten += 1
 
-    if pH <= 5.5 or pH >= 9:
+    if ph <= 5.5 or ph >= 9:
         strafpunten += 2
-    elif pH < 6.5 or pH > 8.5:
+    elif ph < 6.5 or ph > 8.5:
         strafpunten += 1  
 
     if nitraat > 25:
@@ -110,7 +110,7 @@ def bereken_strafpunten(staal: str) -> int:
     return strafpunten
 
 
-def bereken_WQI(strafpunten: int) -> str:
+def bereken_wqi(strafpunten: int) -> str:
     """
     Bepaalt de waterkwaliteit aan de hand van het aantal strafpunten.
 
@@ -137,7 +137,7 @@ while staal.strip().lower() != "stop":
 
     if controle_input(staal):
         strafpunten = bereken_strafpunten(staal)
-        kwaliteit = bereken_WQI(strafpunten)
+        kwaliteit = bereken_wqi(strafpunten)
         print("WQI:", kwaliteit)
 
     else:

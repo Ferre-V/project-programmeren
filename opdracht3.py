@@ -72,12 +72,13 @@ def sensorLocaties(coordinaten: list[tuple[float, float]], radius: float = 10) -
         Een lijst met de gekozen (x, y)-coördinaten van de sensoren.
     """
     sensoren = []
-    ongedekt = coordinaten.copy()
+    ongedekt = coordinaten.copy() #originele lijst niet gewijzigd via .copy()
 
     while len(ongedekt) > 0:
         meeste_gedekt = []
         kandidaat = None
 
+        # Zoek het ongedekte bedrijf dat de meeste ongedekte kan dekken
         for bedrijf in ongedekt:
             mogelijk_gedekt = check_bedrijven_gedekt(ongedekt, bedrijf, radius)
 

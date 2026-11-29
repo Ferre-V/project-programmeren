@@ -72,11 +72,11 @@ def lees_bestand(pad: str) -> dict:
     with open(pad, "r") as f:
         rijen = f.readlines()
 
-    rijen.pop(0)  # 1ste rij met headers verwijderen
+    rijen.pop(0)  # 1ste rij met kolomhoofding verwijderen
 
     for rij in rijen:
         rij = rij.strip()
-        if rij == "":        # Lege rijen skippen (kan in principe niet, maar als extra veiligheid)
+        if rij == "":        # Eventuele lege rijen overslaan
             continue
 
         onverwerkte_waarden = rij.split(";")
@@ -172,7 +172,7 @@ def frequentietabel(meetgegevens: dict) -> dict:
         meetgegevens["po4"],
         meetgegevens["o2"],
     ):
-        if None in (temp, ph, no3, po4, o2):  # Wegfilteren van dagen met lege meetwaarden
+        if None in (temp, ph, no3, po4, o2):  # Negeren van dagen met lege meetwaarden
             continue
 
         kwaliteit = bereken_wqi(temp, ph, no3, po4, o2)
@@ -251,19 +251,20 @@ def interpoleer_parameter(dagen: list[int], waarden: list[float | None]) -> list
 
     for i in range(aantal):
         if geinterpoleerd[i] is None:
-            l = i - 1  # Eerste punt links dat wel bestaat zoeken
-            while l >= 0 and waarden[l] is None:   # l >= 0 anders kan pointer negatief worden.
-                l -= 1
+            links = i - 1  # Eerste punt links dat wel bestaat zoeken
+            while links >= 0 and waarden[links] is None:   # links >= 0 anders kan index negatief worden.
+                links -= 1
 
-            r = i + 1  # Zelfde maar aan rechterkant
-            while r < aantal and waarden[r] is None:  # r < aantal anders kan pointer OutOfIndex geven.
-                r += 1
+            rechts = i + 1  # Zelfde maar aan rechterkant
+            while rechts < aantal and waarden[rechts] is None:  # r < aantal anders kans op IndexError.
+                rechts += 1
 
-            if l >= 0 and r < aantal:
-                x1 = dagen[l]
-                x2 = dagen[r]
-                y1 = waarden[l]
-                y2 = waarden[r]
+            # Enkel interpoleren als er zowel links als rechts een gekende meetwaarde is
+            if links >= 0 and rechts < aantal:
+                x1 = dagen[links]
+                x2 = dagen[rechts]
+                y1 = waarden[links]
+                y2 = waarden[rechts]
                 x = dagen[i]
 
                 geinterpoleerd[i] = interpoleer_punt(x1, y1, x2, y2, x)
@@ -295,10 +296,13 @@ def interpoleer_meetwaarden(meetgegevens: dict) -> dict:
 
 
 PAD_MEETGEGEVENS = "meetgegevens.txt"
+
+#Opdracht 2.1
 meetgegevens = lees_bestand(PAD_MEETGEGEVENS)
 freq = frequentietabel(meetgegevens)
 print_frequentietabel(freq)
 
+#Opdracht 2.2
 geinterpoleerd = interpoleer_meetwaarden(meetgegevens)
 freq2 = frequentietabel(geinterpoleerd)
 print_frequentietabel(freq2)
